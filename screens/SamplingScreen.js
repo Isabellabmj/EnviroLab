@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -14,7 +14,7 @@ import * as ImagePicker from "expo-image-picker";
 import { addSampling } from "../services/samplingService";
 import * as Location from "expo-location";
 
-export default function SamplingScreen({ navigation }) {
+export default function SamplingScreen({ navigation, route }) {
   const [locationName, setLocationName] = useState("");
   const [sampleType, setSampleType] = useState("");
   const [sampleCount, setSampleCount] = useState("1");
@@ -25,6 +25,15 @@ export default function SamplingScreen({ navigation }) {
   const [isExternal, setIsExternal] = useState(false);
   const [externalSampler, setExternalSampler] = useState("");
   const [address, setAddress] = useState("");
+
+  useEffect(() => {
+    if (route.params?.selectedLocation) {
+      setLocation(route.params.selectedLocation);
+      setAddress("");
+
+      navigation.setParams({ selectedLocation: undefined });
+    }
+  }, [route.params?.selectedLocation]);
 
   const sampleTypes = [
     "Drikkevand",
@@ -161,6 +170,19 @@ export default function SamplingScreen({ navigation }) {
       return;
     }
 
+    if (isExternal && externalSampler.trim() === "") {
+      Alert.alert("Manglende oplysninger", "Indtast navn eller virksomhed");
+      return;
+    }
+
+    if (isExternal && !location) {
+      Alert.alert(
+        "Manglende position",
+        "Find en adresse eller vælg en position på kortet",
+      );
+      return;
+    }
+
     const sampling = {
       locationName: locationName.trim(),
       location: location,
@@ -168,6 +190,9 @@ export default function SamplingScreen({ navigation }) {
       sampleCount: count,
       analysisMethods: selectMethod,
       notes: notes,
+      isExternal: isExternal,
+      externalSampler: isExternal ? externalSampler.trim() : "",
+      address: isExternal ? address.trim() : "",
     };
 
     try {
@@ -184,6 +209,9 @@ export default function SamplingScreen({ navigation }) {
       setNotes("");
       setImages([]);
       setLocation(null);
+      setIsExternal(false);
+      setExternalSampler("");
+      setAddress("");
     } catch (error) {
       console.log("error registerSampling " + error);
       Alert.alert("Fejl", "Kunne ikke gemme prøvetagningen");
@@ -262,7 +290,11 @@ export default function SamplingScreen({ navigation }) {
 
             <Pressable
               style={styles.option}
-              onPress={() => navigation.navigate("Map")}
+              onPress={() =>
+                navigation.navigate("Map", {
+                  selectLocation: true,
+                })
+              }
             >
               <Text style={styles.optionText}>Vælg på kort</Text>
             </Pressable>

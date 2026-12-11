@@ -1,4 +1,4 @@
-import { collection, doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { collection, doc, setDoc, serverTimestamp, onSnapshot } from "firebase/firestore";
 import { db, auth } from "../firebaseConfig";
 import { uploadImage } from "./imageService";
 
@@ -17,7 +17,7 @@ export async function addSampling(sampling, images) {
         await setDoc(samplingRef, {
             ...sampling,
             imageURLs: imageURLs,
-            sampledBy: auth.currentUser.uid,
+            registeredBy: auth.currentUser.uid,
             status: "ACTIVE",
             createdAt: serverTimestamp(),
         })
@@ -26,4 +26,19 @@ export async function addSampling(sampling, images) {
         console.log("Fejl i at oprette prøve: ", error);
         throw error;
     }
+}
+
+export function subscribeToSamplings(callback) {
+    return onSnapshot(collection(db, "samplingEvents"), (snapshot) => {
+        const samplings = [];
+
+        snapshot.forEach((document) => {
+            samplings.push({ id: document.id, ...document.data() });
+        });
+
+        callback(samplings);
+    },
+    (error) => {
+    console.log("Fejl i at abonnere på prøver: ", error);
+    });
 }
