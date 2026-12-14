@@ -6,15 +6,13 @@ import { auth } from "../firebaseConfig";
 import { getUserProfile } from "../services/userService";
 
 export default function DashboardScreen({ navigation }) {
-  // Gemmer brugerprofilen fra Firestore
   const [userProfile, setUserProfile] = useState(null);
 
-  // Henter brugerprofilen, når dashboardet åbnes
   useEffect(() => {
     loadUserProfile();
   }, []);
 
-  // Henter den indloggede brugers profil
+
   async function loadUserProfile() {
     try {
       const userId = auth.currentUser.uid;
@@ -27,7 +25,6 @@ export default function DashboardScreen({ navigation }) {
     }
   }
 
-  // Logger brugeren ud af Firebase
   async function logout() {
     try {
       await signOut(auth);
@@ -39,12 +36,10 @@ export default function DashboardScreen({ navigation }) {
 
   return (
     <ScrollView style={styles.container}>
-      {/* Overskrift */}
       <Text style={styles.title}>EnviroLab</Text>
 
       <Text style={styles.subtitle}>Fra prøvetagning til analyse</Text>
 
-      {/* Viser brugerens navn og rolle */}
       <Text style={styles.heading}>
         Velkommen{userProfile ? ", " + userProfile.name : ""}
       </Text>
@@ -55,32 +50,6 @@ export default function DashboardScreen({ navigation }) {
 
       <Text style={styles.description}>Dit laboratorieoverblik</Text>
 
-      {/* Overblik over prøver */}
-      <View style={styles.row}>
-        <View style={styles.card}>
-          <Text style={styles.number}>0</Text>
-          <Text style={styles.cardText}>Aktive prøver</Text>
-        </View>
-
-        <View style={styles.card}>
-          <Text style={styles.number}>0</Text>
-          <Text style={styles.cardText}>Afventer analyse</Text>
-        </View>
-      </View>
-
-      <View style={styles.row}>
-        <View style={styles.card}>
-          <Text style={styles.number}>0</Text>
-          <Text style={styles.cardText}>Under analyse</Text>
-        </View>
-
-        <View style={styles.card}>
-          <Text style={styles.number}>0</Text>
-          <Text style={styles.cardText}>Afsluttede prøver</Text>
-        </View>
-      </View>
-
-      {/* Appens funktioner */}
       <Text style={styles.heading}>Funktioner</Text>
 
       <Pressable
@@ -95,6 +64,13 @@ export default function DashboardScreen({ navigation }) {
         onPress={() => navigation.navigate("Map")}
       >
         <Text style={styles.buttonText}>Prøvetagningskort</Text>
+      </Pressable>
+
+      <Pressable
+        style={styles.button}
+        onPress={() => navigation.navigate("Samples")}
+      >
+        <Text style={styles.buttonText}>Prøveoversigt</Text>
       </Pressable>
 
       <Pressable style={styles.button}>
@@ -113,7 +89,6 @@ export default function DashboardScreen({ navigation }) {
         <Text style={styles.buttonText}>Historik</Text>
       </Pressable>
 
-      {/* Logout */}
       <Pressable style={styles.logoutButton} onPress={logout}>
         <Text style={styles.logoutText}>Log ud</Text>
       </Pressable>
@@ -168,27 +143,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 12,
     marginBottom: 12,
-  },
-
-  card: {
-    flex: 1,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "#CCD8D0",
-    padding: 20,
-  },
-
-  number: {
-    fontSize: 30,
-    fontWeight: "bold",
-    color: "#398363",
-  },
-
-  cardText: {
-    fontSize: 14,
-    color: "#60756A",
-    marginTop: 5,
   },
 
   button: {

@@ -14,6 +14,8 @@ import SamplingScreen from "../screens/SamplingScreen";
 
 import MapScreen from "../screens/MapScreen";
 
+import SamplesScreen from "../screens/SamplesScreen";
+
 const Stack = createNativeStackNavigator();
 
 export default function AppNavigator() {
@@ -59,6 +61,14 @@ export default function AppNavigator() {
               options={{
                 headerShown: true,
                 title: "Prøvetagningskort",
+              }}
+            />
+            <Stack.Screen
+              name="Samples"
+              component={SamplesScreen}
+              options={{
+                headerShown: true,
+                title: "Prøver",
               }}
             />
           </>
