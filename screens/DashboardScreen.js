@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { View, Text, Pressable, StyleSheet, ScrollView } from "react-native";
+import { Text, Pressable, StyleSheet, ScrollView } from "react-native";
 
 import { signOut } from "firebase/auth";
 import { auth } from "../firebaseConfig";
@@ -11,7 +11,6 @@ export default function DashboardScreen({ navigation }) {
   useEffect(() => {
     loadUserProfile();
   }, []);
-
 
   async function loadUserProfile() {
     try {
@@ -66,27 +65,25 @@ export default function DashboardScreen({ navigation }) {
         <Text style={styles.buttonText}>Prøvetagningskort</Text>
       </Pressable>
 
+      <Pressable style={styles.button}>
+        <Text style={styles.buttonText}>Prøveoversigt</Text>
+      </Pressable>
+
       <Pressable
         style={styles.button}
         onPress={() => navigation.navigate("Samples")}
       >
-        <Text style={styles.buttonText}>Prøveoversigt</Text>
-      </Pressable>
-
-      <Pressable style={styles.button}>
         <Text style={styles.buttonText}>Prøvemodtagelse</Text>
       </Pressable>
 
-      <Pressable style={styles.button}>
-        <Text style={styles.buttonText}>Scan prøve</Text>
-      </Pressable>
-
-      <Pressable style={styles.button}>
-        <Text style={styles.buttonText}>Instrumenter</Text>
-      </Pressable>
-
-      <Pressable style={styles.button}>
-        <Text style={styles.buttonText}>Historik</Text>
+      <Pressable
+        style={styles.button}
+        onPress={() => {
+          console.log("Registrerede skærme:", navigation.getState().routeNames);
+          navigation.navigate("Analyses");
+        }}
+      >
+        <Text style={styles.buttonText}>Analyseoversigt</Text>
       </Pressable>
 
       <Pressable style={styles.logoutButton} onPress={logout}>
@@ -137,12 +134,6 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: "#60756A",
     marginBottom: 20,
-  },
-
-  row: {
-    flexDirection: "row",
-    gap: 12,
-    marginBottom: 12,
   },
 
   button: {

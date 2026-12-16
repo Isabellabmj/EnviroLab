@@ -10,13 +10,25 @@ import {
 import {
   subscribeToSamples,
   updateSampleStatus,
+  receiveSamples,
 } from "../services/sampleService";
+
+import { subscribeToSamplings } from "../services/samplingService";
 
 export default function SamplesScreen() {
   const [samples, setSamples] = useState([]);
+  const [samplings, setSamplings] = useState([]);
+  const [editingSamplingId, setEditingSamplingId] = useState(null);
+  const [selectedSampleIds, setSelectedSampleIds] = useState([]);
 
   useEffect(() => {
     const unsubscribe = subscribeToSamples(setSamples);
+
+    return unsubscribe;
+  }, []);
+
+  useEffect(() => {
+    const unsubscribe = subscribeToSamplings(setSamplings);
 
     return unsubscribe;
   }, []);
@@ -30,57 +42,140 @@ export default function SamplesScreen() {
     }
   }
 
+  async function receiveAllSamples(samplingEventId) {
+    try {
+      const pendingSamples = samples.filter(
+        (sample) =>
+          sample.samplingEventId === samplingEventId &&
+          sample.status === "COLLECTED",
+      );
+
+      let sampleIds = pendingSamples.map((sample) => sample.id);
+
+      if (editingSamplingId === samplingEventId) {
+        sampleIds = sampleIds.filter((id) => selectedSampleIds.includes(id));
+      }
+
+      if (sampleIds.length === 0) {
+        return;
+      }
+
+      await receiveSamples(sampleIds);
+
+      setEditingSamplingId(null);
+      setSelectedSampleIds([]);
+
+      Alert.alert("Prøver modtaget", `${sampleIds.length} prøver er modtaget`);
+    } catch (error) {
+      console.log("fejl i at modtage prøver " + error);
+      Alert.alert("Fejl", "Kunne ikke modtage prøver");
+    }
+  }
+
+  function editSampling(samplingEventId) {
+    const pendingSamples = samples.filter(
+      (sample) =>
+        sample.samplingEventId === samplingEventId &&
+        sample.status === "COLLECTED",
+    );
+
+    setEditingSamplingId(samplingEventId);
+    setSelectedSampleIds(pendingSamples.map((sample) => sample.id));
+  }
+
+  function toggleSample(sampleId) {
+    if (selectedSampleIds.includes(sampleId)) {
+      setSelectedSampleIds(selectedSampleIds.filter((id) => id !== sampleId));
+    } else {
+      setSelectedSampleIds([...selectedSampleIds, sampleId]);
+    }
+  }
+
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Prøveoversigt</Text>
+      <Text style={styles.title}>Prøvemodtagelse</Text>
 
       <FlatList
-        data={[...samples].sort((a, b) =>
-          String(a.sampleNumber).localeCompare(
-            String(b.sampleNumber),
-            undefined,
-            { numeric: true },
+        data={samplings.filter((sampling) =>
+          samples.some(
+            (sample) =>
+              sample.samplingEventId === sampling.id &&
+              sample.status === "COLLECTED",
           ),
         )}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <View style={styles.card}>
-            <Text style={styles.sampleTitle}>Prøve {item.sampleNumber}</Text>
+        renderItem={({ item }) => {
+          const pendingSamples = samples.filter(
+            (sample) =>
+              sample.samplingEventId === item.id &&
+              sample.status === "COLLECTED",
+          );
 
-            <Text>Prøvetype: {item.sampleType}</Text>
+          const isEditing = editingSamplingId === item.id;
 
-            <Text>Analysemetoder: {item.analysisMethods.join(", ")}</Text>
+          const selectedCount = isEditing
+            ? pendingSamples.filter((sample) =>
+                selectedSampleIds.includes(sample.id),
+              ).length
+            : pendingSamples.length;
 
-            <Text>Status: {item.status}</Text>
-            {item.status === "COLLECTED" && (
+          return (
+            <View style={styles.card}>
+              <Text style={styles.sampleTitle}>{item.locationName}</Text>
+
+              <Text>Prøvetype: {item.sampleType}</Text>
+
+              <Text>Antal prøver: {pendingSamples.length}</Text>
+
+              <Text>Analysemetoder: {item.analysisMethods.join(", ")}</Text>
+
               <Pressable
                 style={styles.button}
-                onPress={() => changeStatus(item.id, "RECEIVED")}
+                onPress={() => {
+                  if (isEditing) {
+                    setEditingSamplingId(null);
+                    setSelectedSampleIds([]);
+                  } else {
+                    editSampling(item.id);
+                  }
+                }}
               >
-                <Text style={styles.buttonText}>Modtag prøve</Text>
+                <Text style={styles.buttonText}>
+                  {isEditing ? "Annuller redigering" : "Rediger valg"}
+                </Text>
               </Pressable>
-            )}
 
-            {item.status === "RECEIVED" && (
-              <Pressable
-                style={styles.button}
-                onPress={() => changeStatus(item.id, "IN_PROGRESS")}
-              >
-                <Text style={styles.buttonText}>Start analyse</Text>
-              </Pressable>
-            )}
+              {isEditing && (
+                <View>
+                  {pendingSamples.map((sample) => (
+                    <Pressable
+                      key={sample.id}
+                      style={styles.sampleOption}
+                      onPress={() => toggleSample(sample.id)}
+                    >
+                      <Text>
+                        {selectedSampleIds.includes(sample.id) ? "☑" : "☐"}{" "}
+                        {sample.sampleNumber}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
+              )}
 
-            {item.status === "IN_PROGRESS" && (
               <Pressable
-                style={styles.button}
-                onPress={() => changeStatus(item.id, "COMPLETED")}
+                style={[styles.button, selectedCount === 0 && { opacity: 0.5 }]}
+                disabled={selectedCount === 0}
+                onPress={() => receiveAllSamples(item.id)}
               >
-                <Text style={styles.buttonText}>Afslut analyse</Text>
+                <Text style={styles.buttonText}>
+                  {isEditing ? "Modtag valgte" : "Modtag alle"} {selectedCount}{" "}
+                  prøver
+                </Text>
               </Pressable>
-            )}
-          </View>
-        )}
-        ListEmptyComponent={<Text>Ingen registrerede prøver</Text>}
+            </View>
+          );
+        }}
+        ListEmptyComponent={<Text>Ingen prøver afventer modtagelse</Text>}
       />
     </View>
   );
@@ -128,4 +223,10 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontWeight: "bold",
   },
+
+  sampleOption: {
+  padding: 12,
+  borderBottomWidth: 1,
+  borderBottomColor: "#CCD8D0",
+},
 });

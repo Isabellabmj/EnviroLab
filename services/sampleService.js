@@ -34,3 +34,20 @@ export async function updateSampleStatus(sampleId, status) {
         throw error;
     }
 }
+
+export async function receiveSamples(sampleIds) {
+  try{
+    const batch = writeBatch(db);
+
+    for(let sampleId of sampleIds){
+      const sampleRef = doc(db, "samples", sampleId);
+
+      batch.update(sampleRef, { status: "RECEIVED" });
+    }
+    await batch.commit();
+  }
+  catch(error){
+    console.log("Fejl i at modtage prøver: ", error);
+    throw error;
+  }
+}

@@ -16,6 +16,10 @@ import MapScreen from "../screens/MapScreen";
 
 import SamplesScreen from "../screens/SamplesScreen";
 
+import AnalysesScreen from "../screens/AnalysesScreen";
+
+import AnalysisDetailScreen from "../screens/AnalysisDetailScreen";
+
 const Stack = createNativeStackNavigator();
 
 export default function AppNavigator() {
@@ -68,7 +72,23 @@ export default function AppNavigator() {
               component={SamplesScreen}
               options={{
                 headerShown: true,
-                title: "Prøver",
+                title: "Prøvemodtagelse",
+              }}
+            />
+            <Stack.Screen
+              name="Analyses"
+              component={AnalysesScreen}
+              options={{
+                headerShown: true,
+                title: "Analyseoversigt",
+              }}
+            />
+            <Stack.Screen
+              name="AnalysisDetail"
+              component={AnalysisDetailScreen}
+              options={{
+                headerShown: true,
+                title: "Prøvegrupper",
               }}
             />
           </>
