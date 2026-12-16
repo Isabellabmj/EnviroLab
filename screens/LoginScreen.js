@@ -14,17 +14,13 @@ import { auth } from "../firebaseConfig";
 
 export default function LoginScreen() {
 
-  // State til brugerens loginoplysninger
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  // Holder styr på, om login er i gang
   const [loading, setLoading] = useState(false);
 
-  // Funktion til login med Firebase Authentication
   const handleLogin = async () => {
 
-    // Kontrollerer, at begge felter er udfyldt
     if (!email.trim() || !password) {
       Alert.alert("Manglende oplysninger", "Udfyld begge felter.");
       return;
@@ -33,7 +29,7 @@ export default function LoginScreen() {
     setLoading(true);
 
     try {
-      // Forsøger at logge brugeren ind
+  
       await signInWithEmailAndPassword(
         auth,
         email.trim(),
@@ -43,7 +39,7 @@ export default function LoginScreen() {
       Alert.alert("Login gennemført", "Velkommen til EnviroLab!");
 
     } catch (error) {
-      // Håndterer fejl ved login
+  
       console.log(error.code);
 
       Alert.alert(
@@ -52,7 +48,7 @@ export default function LoginScreen() {
       );
 
     } finally {
-      // Stopper loading, uanset om login lykkes
+    
       setLoading(false);
     }
   };
@@ -113,7 +109,7 @@ export default function LoginScreen() {
   );
 }
 
-// Styling af loginskærmen
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
